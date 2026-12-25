@@ -3,7 +3,7 @@
 [![Lizenz: CC BY-NC-SA 4.0](https://img.shields.io/badge/Lizenz-CC%20BY--NC--SA%204.0-lightgrey?logo=creativecommons&logoColor=black)](LICENSE)
 [![Live-Demo](https://img.shields.io/badge/Live--Demo-nofonbg.github.io-2563eb?logo=githubpages&logoColor=white)](https://nofonbg.github.io/Wortart-Kleckser/)
 
-**Kleckse mit deinem Füller die herabsinkenden Wörter weg – aber nur mit der richtigen Wortart!**  
+**Kleckse mit deinem Füller die herabsinkenden Wörter weg – aber nur die richtige Wortart!**  
 Drei Schwierigkeits-Level (leicht, mittel, schwer) und fünf Sprachen (Deutsch, English, Français, Español, Latein).  
 todo: weitere Wortarten, größerer Wortschatz, weitere Sprachen
 
@@ -13,6 +13,7 @@ todo: weitere Wortarten, größerer Wortschatz, weitere Sprachen
 
 - **Steuerung**: Maus oder WASD / Pfeiltasten zum Bewegen
 - **Abfeuern**: linke Maustaste oder Leertaste
+- **Auf dem Smartphone**: wischen zum Bewegen, tippen zum Klecksen
 - **Punkte**: Treffer +10, falsche Wortart −10 (Score-Floor 0)
 - **Ziel**: 60 Sekunden überleben – das Zielwort erreicht die untere Kante und das Spiel endet
 
@@ -41,7 +42,6 @@ Nur Wörter der gewählten Wortart bringen Punkte. Nicht verfügbare Sprachen si
 ## Starten
 
 Da die Wortliste `words.json` mit `fetch()` relativ geladen wird, muss die Seite über einen Webserver bereitgestellt werden (öffnen per `file://` wird von Browsern blockiert):
-
 
 Alle Ressourcen liegen lokal, es werden keine externen CDN-Aufrufe gemacht.
 

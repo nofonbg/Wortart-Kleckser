@@ -274,9 +274,18 @@ button {
   padding: 14px 18px;
   margin-bottom: 20px;
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.desc-text {
+  display: flex;
   flex-direction: column;
   gap: 8px;
-  text-align: left;
+  flex: 1;
+  min-width: 0;
 }
 
 .desc-row {
@@ -297,6 +306,25 @@ button {
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap;
+}
+
+.desc-img {
+  width: 44%;
+  max-width: 320px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(120, 150, 255, 0.25);
+}
+
+/* Schmal (Smartphone): Bild unter den Text statt daneben */
+@media (max-width: 700px) {
+  .desc {
+    flex-direction: column;
+  }
+  .desc-img {
+    width: 100%;
+    max-width: 420px;
+  }
 }
 
 .label {
@@ -630,4 +658,56 @@ button {
 /* Punktezahlen auf weißer Tafel lesbar halten */
 #game[data-difficulty="mittel"] .floater, #game[data-difficulty="schwer"] .floater {
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Steuerungshilfe: Maus/Tastatur vs. Touch ---------- */
+.desc-touch {
+  display: none;
+}
+
+/* Touchgeräte (kein Hover, grober Zeiger): nur Wischen/Tippen-Hinweise zeigen */
+@media (hover: none) and (pointer: coarse) {
+  .desc-mouse {
+    display: none;
+  }
+  .desc-touch {
+    display: flex;
+  }
+}
+
+/* ---------- Smartphone: Startkarte kompakter machen ----------
+   (muss NACH den Basisregeln stehen, sonst überschreiben sie die Overrides) */
+@media (max-width: 700px) {
+  .card {
+    padding: 28px 18px;
+  }
+  .card h1 {
+    font-size: 30px;
+    line-height: 0.7;
+    margin-bottom: 10px;
+  }
+  .pen-emoji {
+    font-size: 44px;
+  }
+  .subtitle {
+    font-size: 17px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .type-option {
+    padding: 10px 16px;
+    font-size: 16px;
+  }
+  #typeOptions {
+    gap: 10px;
+  }
+  .label {
+    margin-bottom: 0;
+  }
+  .difficulty-desc {
+    margin: 0;
+  }
+  .lang-flags {
+    margin: 0;
+  }
 }

@@ -26,6 +26,9 @@ const PEN_W = 76;
 const PEN_H = 172; // SVG-Aspekt 156.46 x 353.12 (ca. 1:2.257)
 const PEN_TIP = 0; // Federspitze ist Teil des SVG (oben)
 const PEN_SPEED = 420; // px/s (Tastatur)
+const TOUCH_SENS = 1.5; // Fingerbewegung → Füllerbewegung (Multiplikator)
+const TAP_MAX_MS = 350; // kinderfreundlich: max. Dauer eines Taps zum Feuern
+const TAP_MAX_MOVE = 12; // px: max. Bewegung, die ein Tap noch erlaubt
 
 const GAME_DURATION = 60; // Sekunden
 const ARC_RADIUS = 42;
@@ -159,6 +162,7 @@ const state = {
   startTime: 0,
   pen: { x: 0, y: 0 },
   keys: new Set(),
+  touch: null, // aktiver Touch-Finger: { id, startX, startY, startTime, lastX, lastY, moved }
 };
 
 /* ================= Sound ================= */
@@ -464,6 +468,7 @@ function clearField() {
 function backToSelection() {
   state.running = false;
   state.keys.clear();
+  state.touch = null;
   clearTimeout(state.spawnTimer);
   clearField();
   endScreenEl.classList.add('hidden');
@@ -475,6 +480,7 @@ function endGame() {
   if (!state.running) return;
   state.running = false;
   state.keys.clear();
+  state.touch = null;
   clearTimeout(state.spawnTimer);
   clearField();
   updateScore(); // speichert Rekord
@@ -489,6 +495,7 @@ function startGame() {
   state.score = 0;
   state.words = [];
   state.keys.clear();
+  state.touch = null;
   wordsEl.innerHTML = '';
   projectilesEl.innerHTML = '';
   floatersEl.innerHTML = '';
@@ -542,18 +549,57 @@ endRestartBtn.addEventListener('click', () => backToSelection());
 
 gameEl.addEventListener('pointermove', (e) => {
   if (!state.running) return;
-  const r = gameEl.getBoundingClientRect();
-  state.pen.x = e.clientX - r.left - PEN_W / 2;
-  state.pen.y = e.clientY - r.top - PEN_H / 2;
+  if (e.pointerType === 'touch') {
+    // Swipe: Füller bewegt sich relativ zur Fingerbewegung (Touch hat kein Hover)
+    if (!state.touch || e.pointerId !== state.touch.id) return;
+    const dx = e.clientX - state.touch.lastX;
+    const dy = e.clientY - state.touch.lastY;
+    state.touch.lastX = e.clientX;
+    state.touch.lastY = e.clientY;
+    if (Math.hypot(e.clientX - state.touch.startX, e.clientY - state.touch.startY) > TAP_MAX_MOVE) {
+      state.touch.moved = true;
+    }
+    state.pen.x += dx * TOUCH_SENS;
+    state.pen.y += dy * TOUCH_SENS;
+  } else {
+    const r = gameEl.getBoundingClientRect();
+    state.pen.x = e.clientX - r.left - PEN_W / 2;
+    state.pen.y = e.clientY - r.top - PEN_H / 2;
+  }
   clampPen();
   applyPen();
 });
 
 gameEl.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return; // nur linke Maustaste
   if (e.target.closest('button')) return;
+  if (e.pointerType === 'touch') {
+    // Touch: kein sofortiges Feuern – Wischen bewegt den Füller,
+    // ein Tap feuert beim Loslassen (siehe endTouch)
+    if (state.touch) return; // Multi-Touch ignorieren
+    state.touch = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      lastX: e.clientX,
+      lastY: e.clientY,
+      moved: false,
+    };
+    return;
+  }
+  if (e.button !== 0) return; // nur linke Maustaste
   fire();
 });
+
+function endTouch(e) {
+  if (!state.touch || e.pointerId !== state.touch.id) return;
+  const tap = !state.touch.moved && performance.now() - state.touch.startTime < TAP_MAX_MS;
+  state.touch = null;
+  if (tap) fire();
+}
+
+gameEl.addEventListener('pointerup', endTouch);
+gameEl.addEventListener('pointercancel', endTouch);
 
 window.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
